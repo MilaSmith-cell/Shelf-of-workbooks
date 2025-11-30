@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Workbooks</title>
+
+  <!-- Pastel color palette + simple clean styling -->
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f7f4ef; /* pastel beige */
+      margin: 0;
+      padding: 0;
+      color: #444;
+    }
+
+    header {
+      background: #cde7f0; /* pastel blue */
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      padding: 30px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    /* Product card */
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      transition: 0.3s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+    }
+
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: contain;
+    }
+
+    .price {
+      font-weight: bold;
+      margin: 10px 0;
+      color: #555;
+    }
+
+    .buy-btn {
+      background: #f5d0d0; /* pastel pink */
+      padding: 10px 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: 0.2s;
+    }
+
+    .buy-btn:hover {
+      background: #efb5b5;
+    }
+
+    /* Modal styles */
+    .modal {
+      display: none; /* shown by JS */
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.6);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    .modal-content {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      width: 90%;
+      max-width: 600px;
+      position: relative;
+    }
+
+    .close-modal {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      cursor: pointer;
+      font-size: 20px;
+    }
+
+    /* Carousel */
+    .carousel {
+      display: flex;
+      overflow: hidden;
+      border-radius: 10px;
+      margin-bottom: 15px;
+    }
+
+    .carousel img {
+      min-width: 100%;
+      transition: transform 0.3s;
+      object-fit: contain;
+    }
+
+    .carousel-controls {
+      text-align: center;
+      margin-bottom: 15px;
+    }
+
+    .carousel-btn {
+      padding: 8px 14px;
+      margin: 0 5px;
+      border: none;
+      border-radius: 6px;
+      background: #d3e6d3; /* pastel green */
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  Shelf of workbooks
+  <div style="font-size:16px; margin-top:5px;">Lesson plans, games, worksheets</div>
+  <!-- Search bar -->
+  <div style="margin-top:15px;">
+    <input id="searchInput" type="text" placeholder="Search products..." style="padding:10px; width:80%; max-width:400px; border-radius:8px; border:1px solid #ccc;">
+  </div>
+</header>
+
+<!-- Product List -->
+<div class="container">
+
+  <!-- PRODUCT CARD TEMPLATE -->
+  <!-- Copy/modify these blocks to add more products -->
+
+  <div class="card" data-title="Ecology Product" data-desc="A powerful and engaging eco‑friendly workbook that inspires creativity and deep thinking." data-price="500₽" data-images='["https://i.postimg.cc/ygRt97Nc/ecology.png"]'>
+    <img src="https://i.postimg.cc/ygRt97Nc/ecology.png" alt="Ecology" />
+    <h3>Ecology Product</h3>
+    <p class="price">500₽</p>
+    <button class="buy-btn">Buy</button>
+  </div>
+
+  <div class="card" data-title="School Product" data-desc="A fun, interactive workbook packed with exercises that make learning exciting and effective." data-price="500₽" data-images='["https://i.postimg.cc/xJmhH9dd/school.png"]'>
+    <img src="https://i.postimg.cc/xJmhH9dd/school.png" alt="School" />
+    <h3>School Product</h3>
+    <p class="price">500₽</p>
+    <button class="buy-btn">Buy</button>
+  </div>
+
+  <div class="card" data-title="Sport Product" data-desc="An energetic and motivating sports-themed workbook that boosts discipline and performance." data-price="500₽" data-images='["https://i.postimg.cc/KkTwLmYT/sport.png"]'>
+    <img src="https://i.postimg.cc/KkTwLmYT/sport.png" alt="Sport" />
+    <h3>Sport Product</h3>
+    <p class="price">500₽</p>
+    <button class="buy-btn">Buy</button>
+  </div>
+
+</div>
+
+<!-- MODAL WINDOW -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <span class="close-modal" id="closeModal">&times;</span>
+
+    <!-- Carousel -->
+    <div class="carousel" id="carousel"></div>
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="prevBtn">Prev</button>
+      <button class="carousel-btn" id="nextBtn">Next</button>
+    </div>
+
+    <h2 id="modalTitle"></h2>
+    <p id="modalDesc"></p>
+    <p class="price" id="modalPrice"></p>
+    <button class="buy-btn">Buy</button>
+  </div>
+</div>
+
+<script>
+  // ======= MODAL LOGIC =======
+  const modal = document.getElementById('modal');
+  const closeModal = document.getElementById('closeModal');
+
+  const modalTitle = document.getElementById('modalTitle');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalPrice = document.getElementById('modalPrice');
+  const carousel = document.getElementById('carousel');
+
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  let carouselIndex = 0;
+  let carouselImages = [];
+
+  // Open modal when clicking Buy
+  document.querySelectorAll('.card .buy-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const card = e.target.closest('.card');
+
+      // Extract data attributes from card
+      const title = card.dataset.title;
+      const desc = card.dataset.desc;
+      const price = card.dataset.price;
+      carouselImages = JSON.parse(card.dataset.images);
+      carouselIndex = 0;
+
+      // Insert data into modal
+      modalTitle.textContent = title;
+      modalDesc.textContent = desc;
+      modalPrice.textContent = price;
+
+      // Fill carousel
+      renderCarousel();
+
+      modal.style.display = 'flex';
+    });
+  });
+
+  // Close modal
+  closeModal.onclick = () => modal.style.display = 'none';
+  window.onclick = e => {
+    if (e.target === modal) modal.style.display = 'none';
+  }
+
+  // Carousel rendering
+  function renderCarousel() {
+    carousel.innerHTML = '';
+    const img = document.createElement('img');
+    img.src = carouselImages[carouselIndex];
+    carousel.appendChild(img);
+  }
+
+  // Carousel buttons
+  prevBtn.onclick = () => {
+    carouselIndex = (carouselIndex - 1 + carouselImages.length) % carouselImages.length;
+    renderCarousel();
+  }
+
+  nextBtn.onclick = () => {
+    carouselIndex = (carouselIndex + 1) % carouselImages.length;
+    renderCarousel();
+  }
+// ======= SEARCH FUNCTION =======
+  const searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', () => {
+    const val = searchInput.value.toLowerCase();
+    document.querySelectorAll('.card').forEach(card => {
+      const title = card.dataset.title.toLowerCase();
+      const desc = card.dataset.desc.toLowerCase();
+      card.style.display = (title.includes(val) || desc.includes(val)) ? '' : 'none';
+    });
+  });
+
+</script>
+
+</body>
+</html>
